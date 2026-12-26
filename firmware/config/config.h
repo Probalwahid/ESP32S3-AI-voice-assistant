@@ -1,61 +1,52 @@
-#ifndef CONFIG_H
-#define CONFIG_H
+// KUMIR firmware V2.01 - general settings
+// Wi-Fi and backend credentials live in secrets.h (keep it out of Git).
+#pragma once
+#include <Arduino.h>
+#include "secrets.h"
 
-/*
- * ESP32-S3 AI Voice Assistant Configuration
- */
+// ---------------- Device identity ----------------
+#define DEVICE_ID          "kumir-s3-01"
+#define DEVICE_NAME        "KUMIR"
+#define FIRMWARE_VERSION   "V2.01"
+#define MDNS_HOSTNAME      "kumir"            // http://kumir.local
 
-// ==================== WiFi Configuration ====================
-#define WIFI_SSID "YOUR_SSID"
-#define WIFI_PASSWORD "YOUR_PASSWORD"
+// ---------------- Serial logging ----------------
+#define DEBUG_SERIAL_BAUD  115200
+#define LOGF(fmt, ...)     Serial.printf(fmt "\n", ##__VA_ARGS__)
 
-// ==================== Backend Configuration ====================
-#define BACKEND_HOST "192.168.1.100"
-#define BACKEND_PORT 5000
-#define BACKEND_PROTOCOL "websocket"  // "websocket" or "mqtt"
+// ---------------- Backend ----------------
+#define BACKEND_PORT       8000
+#define BACKEND_WS_PATH    "/ws"
+#define WS_MAX_JSON_BYTES  4096
 
-// ==================== MQTT Configuration ====================
-#define MQTT_BROKER "192.168.1.100"
-#define MQTT_PORT 1883
-#define MQTT_USERNAME "your_username"
-#define MQTT_PASSWORD "your_password"
-#define MQTT_CLIENT_ID "esp32_voice_assistant"
+// ---------------- Audio ----------------
+#define SAMPLE_RATE          16000   // mic and speaker; backend must send 16 kHz
+#define AUDIO_FRAME_SAMPLES  320     // 20 ms per frame
+#define MIC_QUEUE_DEPTH      16      // ~320 ms of network jitter
+#define MIC_DIGITAL_GAIN     4.0f    // raise if quiet, lower if clipping
+#define DEFAULT_SPEAKER_VOL  60      // 0..100
 
-// ==================== Audio Configuration ====================
-#define SAMPLE_RATE 16000        // 16kHz sampling rate
-#define BUFFER_SIZE 512          // Audio buffer size
-#define AUDIO_CHANNELS 1         // Mono
-#define BIT_DEPTH 16             // 16-bit audio
-#define OPUS_BITRATE 16000       // OPUS codec bitrate
+// ---------------- Voice activity detection ----------------
+#define ENABLE_AUTO_VAD_DEFAULT  0         // 0 = push-to-talk (long press toggles)
+#define VAD_START_RMS_THRESHOLD  900       // tune on the bench
+#define VAD_STOP_RMS_THRESHOLD   500       // keep below the start threshold
+#define VAD_SILENCE_TIMEOUT_MS   1200UL    // end of speech
+#define MAX_LISTEN_DURATION_MS   10000UL
+#define THINKING_TIMEOUT_MS      30000UL
 
-// ==================== Wake Word Configuration ====================
-#define WAKE_WORD "alexa"        // Wake word to detect
-#define WAKE_WORD_SENSITIVITY 0.7 // 0.0 to 1.0
-#define WAKE_WORD_MODEL "multi_recognition" // ESP-SR model
+// ---------------- System ----------------
+#define WDT_TIMEOUT_MS     10000
+#define WIFI_RETRY_MS      10000UL
+#define TIMEZONE_POSIX     "<+06>-6"       // Asia/Dhaka
 
-// ==================== Display Configuration ====================
-#define DISPLAY_TYPE "OLED"      // "OLED" or "LCD"
-#define DISPLAY_WIDTH 128
-#define DISPLAY_HEIGHT 64
-#define I2C_FREQ 400000          // 400kHz I2C frequency
+// ---------------- OLED ----------------
+#define DISPLAY_DRIVER_SH1106  1           // 1 = SH1106, 0 = SSD1306
+#define I2C_FREQ               400000
+#define OLED_REFRESH_MS        50UL        // 20 FPS
 
-// ==================== Power Management ====================
-#define ENABLE_BATTERY_MONITORING true
-#define BATTERY_LOW_THRESHOLD 20  // Percentage
-#define BATTERY_CRITICAL_THRESHOLD 5
+// ---------------- Power ----------------
+#define ENABLE_BATTERY_MONITOR  0          // set 1 only with a voltage divider fitted
+#define BATTERY_DIVIDER_RATIO   2.0f       // e.g. 100k + 100k
 
-// ==================== Language Configuration ====================
-#define LANGUAGE "english"       // "english", "bangla", "hindi"
-#define TIMEZONE "UTC+6"
-
-// ==================== Debug Configuration ====================
-#define DEBUG_ENABLED true
-#define DEBUG_SERIAL_BAUD 115200
-#define DEBUG_LEVEL 2            // 0: Error, 1: Warn, 2: Info
-
-// ==================== Device Configuration ====================
-#define DEVICE_ID "ESP32S3_001"
-#define DEVICE_NAME "AI Voice Assistant"
-#define FIRMWARE_VERSION "1.0.0"
-
-#endif // CONFIG_H
+// ---------------- Relays ----------------
+#define RELAY_ACTIVE_LOW   1               // most relay modules; verify yours

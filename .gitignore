@@ -84,6 +84,11 @@ logs/
 
 # Credentials and secrets
 secrets/
+firmware/config/secrets.h
+**/secrets.h
+secrets.h
+jwp_secrets.h
+.env.*
 *.key
 *.pem
 config/credentials.json

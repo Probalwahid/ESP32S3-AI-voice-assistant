@@ -118,12 +118,12 @@ ESP32S3-AI-voice-assistant/
 - ESP32 Arduino Board Package
 - Docker (optional)
 
-### Firmware Setup
-1. Clone repository and open `firmware/ESP32_S3_Voice_Assistant.ino` in Arduino IDE
-2. Install required board: ESP32-S3 by Espressif
-3. Configure pins in `firmware/config/pins.h`
-4. Install dependencies (OPUS codec, ESP-SR)
-5. Upload to ESP32-S3
+### Firmware Setup (V2.01)
+1. Clone repository and open `firmware/ESP32_S3_Voice_Assistant.ino` in Arduino IDE 2.0+
+2. Install **esp32 by Espressif** (Arduino-ESP32 Core `v3.0.7+`), select **ESP32-S3 (N16R8)** (`ESP32S3 Dev Module`), and enable **PSRAM: OPI PSRAM**
+3. Copy `firmware/config/secrets.h.example` to `firmware/config/secrets.h` and fill in your Wi-Fi and backend credentials (keep `secrets.h` out of Git)
+4. Review GPIO assignments in `firmware/config/pins.h` and settings in `firmware/config/config.h`
+5. Install required libraries (`WebSockets`, `ArduinoJson`, `U8g2`) and upload to ESP32-S3
 
 ### Backend Setup
 ```bash
@@ -141,27 +141,36 @@ npm install
 npm run dev
 ```
 
-## Hardware Connections
+## Hardware Connections (V2.01 — MINI ESP32-S3-N16R8)
 
-### INMP441 Microphone (I2S Input)
+### INMP441 Microphone (I2S0 Input, L/R → GND)
 - **VCC** → 3.3V
 - **GND** → GND
-- **SCK** → GPIO 1
-- **WS** → GPIO 2
-- **SD** → GPIO 42
+- **SCK** → GPIO 15
+- **WS** → GPIO 16
+- **SD** → GPIO 17
 
-### MAX98357A Amplifier (I2S Output)
+### MAX98357A Amplifier (I2S1 Output, SD → VDD, GAIN → GND)
 - **VCC** → 5V
 - **GND** → GND
-- **BCLK** → GPIO 15
-- **LRCL** → GPIO 16
-- **DIN** → GPIO 17
+- **BCLK** → GPIO 4
+- **LRC** → GPIO 5
+- **DIN** → GPIO 6
 
-### OLED Display (I2C)
+### OLED Display (I2C — SH1106 / SSD1306)
 - **VCC** → 3.3V
 - **GND** → GND
-- **SCL** → GPIO 9
 - **SDA** → GPIO 8
+- **SCL** → GPIO 9
+
+### Controls & Peripherals (`firmware/config/pins.h`)
+- **Push-to-Talk Button** (active-low to GND) → GPIO 21
+- **Status LED** (PWM) → GPIO 2
+- **Servo** (50 Hz PWM) → GPIO 14
+- **Relay 1** → GPIO 11
+- **Relay 2** → GPIO 12
+- **Power Enable** (HIGH at boot) → GPIO 13
+- **Battery ADC** (optional voltage divider) → GPIO 1
 
 ## API Documentation
 
